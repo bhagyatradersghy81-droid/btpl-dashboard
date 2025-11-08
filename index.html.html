@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHAGYA TRADERS PVT LTD - Document Dashboard</title>
+
+  <!-- ✅ Bootstrap for clean design -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    body {
+      background-color: #f8f9fa;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .navbar {
+      background-color: #004d99;
+    }
+    .navbar-brand {
+      color: #fff !important;
+      font-weight: bold;
+    }
+    table {
+      font-size: 15px;
+    }
+    .badge-uploaded {
+      background-color: #28a745;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .badge-missing {
+      background-color: #dc3545;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+    .footer {
+      margin-top: 50px;
+      text-align: center;
+      color: #666;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#">📂 BHAGYA TRADERS PVT LTD</a>
+    </div>
+  </nav>
+
+  <!-- Page Content -->
+  <div class="container mt-5">
+    <h4 class="text-center mb-4">Company Documents Dashboard</h4>
+
+    <!-- Search Bar -->
+    <div class="input-group mb-3">
+      <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search document name..." />
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered table-striped text-center align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th>Sl No</th>
+            <th>Document Name</th>
+            <th>Status</th>
+            <th>Soft Copy</th>
+            <th>View Link</th>
+            <th>Last Updated</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    © 2025 Bhagya Traders Pvt Ltd | Auto-Synced from Google Sheets
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const SHEETDB_API = "https://sheetdb.io/api/v1/5m7dootjgtyrh"; // 
+    // Fetch data from SheetDB
+    async function loadData() {
+      try {
+        const response = await fetch(SHEETDB_API);
+        const data = await response.json();
+
+        const tableBody = document.getElementById("tableBody");
+        tableBody.innerHTML = "";
+
+        data.forEach(row => {
+          const tr = document.createElement("tr");
+
+          // Style for status badge
+          const statusClass =
+            row["Status"] && row["Status"].includes("✅")
+              ? "badge-uploaded"
+              : "badge-missing";
+
+          tr.innerHTML = `
+            <td>${row["Sl No"] || ""}</td>
+            <td>${row["Document Name"] || ""}</td>
+            <td><span class="${statusClass}">${row["Status"] || "❌ Missing"}</span></td>
+            <td>${row["Soft Copy"] || ""}</td>
+            <td><a href="${row["View Link"] || "#"}" target="_blank" class="btn btn-sm btn-outline-primary">View</a></td>
+            <td>${row["Last Updated"] || ""}</td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      } catch (error) {
+        console.error("Error loading SheetDB data:", error);
+      }
+    }
+
+    // Search filter
+    document.getElementById("searchInput").addEventListener("keyup", function () {
+      const filter = this.value.toLowerCase();
+      const rows = document.querySelectorAll("#tableBody tr");
+
+      rows.forEach(row => {
+        const docName = row.cells[1].textContent.toLowerCase();
+        row.style.display = docName.includes(filter) ? "" : "none";
+      });
+    });
+
+    // Load data when page loads
+    loadData();
+  </script>
+</body>
+</html>
